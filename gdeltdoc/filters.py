@@ -6,14 +6,13 @@ except ImportError:
     from typing_extensions import Unpack
 
 from string import ascii_lowercase, digits
-from gdeltdoc.validation import validate_tone
+from gdeltdoc.validation import validate_sort, validate_tone
 from gdeltdoc.helpers import Date, format_date
 
 Filter = Union[List[str], str]
 
 
 VALID_TIMESPAN_UNITS = ["min", "h", "hours", "d", "days", "w", "weeks", "m", "months"]
-VALID_SORT_TYPES = ["DateDesc", "DateAsc", "ToneDesc", "ToneAsc", "HybridRel"]
 
 
 def near(n: int, *args) -> str:
@@ -257,9 +256,8 @@ class Filters:
         self.query_params.append(f"&maxrecords={str(num_records)}")
 
         if sort:
-            self._validate_sort_type(sort)
+            validate_sort(sort)
             self.query_params.append(f"&sort={sort}")
-
 
     @property
     def query_string(self) -> str:
@@ -383,24 +381,4 @@ class Filters:
         if unit == "min" and int(value) < 60:
             raise ValueError(
                 f"Timespan {timespan} is invalid. Period must be at least 60 minutes"
-            )
-
-    @staticmethod
-    def _validate_sort_type(sort: str) -> None:
-        """
-        Validate that the supplied sort type is one of the supported options.
-        Raises a `ValueError` if the sort type is not recognized.
-        
-        Params
-        ------
-        sort
-            The sort type to be checked
-            
-        Returns
-        -------
-        None
-        """
-        if sort not in VALID_SORT_TYPES:
-            raise ValueError(
-                f"Sort type {sort} is invalid. Must be one of {', '.join(VALID_SORT_TYPES)}"
             )
