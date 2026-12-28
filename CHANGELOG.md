@@ -3,6 +3,10 @@
 ## Unreleased
 
 Add a `sort` filter to set the order of the results (#73)
+Encode special characters like `&` and `#` in filters (#74)
+Raise a `ValueError` when `end_date` is passed without `start_date`, or a timespan doesn't include a number (#74)
+Convert datetimes with a timezone to UTC (#74)
+Line up the series in a timeline by date (#74)
 
 ## 1.12.1
 
