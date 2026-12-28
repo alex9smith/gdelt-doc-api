@@ -111,6 +111,29 @@ class TimelineSearchTestCase(MockApiTestCase):
             [e["norm"] for e in fixture["timeline"][0]["data"]],
         )
 
+    def test_lines_up_series_with_different_dates(self):
+        fixture = load_fixture("timelinelang")
+        first, second = fixture["timeline"][:2]
+        fixture["timeline"] = [first, second]
+        dates = [e["date"] for e in first["data"]]
+        # The first series is missing the first date and the second is missing the last
+        first["data"].pop(0)
+        second["data"].pop()
+        self.mock_response(fixture)
+        result = GdeltDoc().timeline_search("timelinelang", self.filters)
+
+        self.assertEqual(
+            list(result["datetime"].dt.strftime("%Y%m%dT%H%M%SZ")), dates
+        )
+        for series in [first, second]:
+            expected = {e["date"]: e["value"] for e in series["data"]}
+            values = result[series["series"]]
+            for date, value in zip(dates, values):
+                if date in expected:
+                    self.assertEqual(value, expected[date])
+                else:
+                    self.assertTrue(pd.isna(value))
+
     def test_handles_empty_API_response(self):
         for body in [{}, {"timeline": []}]:
             with self.subTest(body):
