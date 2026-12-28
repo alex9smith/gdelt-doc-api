@@ -1,0 +1,38 @@
+{
+  "query_details": {
+    "title": "\"environment\" ",
+    "date_resolution": "15m"
+  },
+  "timeline": [
+    {
+      "series": "Article Count",
+      "data": [
+        {
+          "date": "20261227T211500Z",
+          "value": 80,
+          "norm": 1587
+        },
+        {
+          "date": "20261227T214500Z",
+          "value": 23,
+          "norm": 448
+        },
+        {
+          "date": "20261227T224500Z",
+          "value": 93,
+          "norm": 1148
+        },
+        {
+          "date": "20261227T230000Z",
+          "value": 91,
+          "norm": 1427
+        },
+        {
+          "date": "20261227T231500Z",
+          "value": 105,
+          "norm": 1562
+        }
+      ]
+    }
+  ]
+}

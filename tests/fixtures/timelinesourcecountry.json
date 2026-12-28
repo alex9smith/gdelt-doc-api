@@ -1,0 +1,83 @@
+{
+  "query_details": {
+    "title": "\"environment\" ",
+    "date_resolution": "15m"
+  },
+  "timeline": [
+    {
+      "series": "New Zealand Volume Intensity",
+      "data": [
+        {
+          "date": "20261227T230000Z",
+          "value": 0
+        },
+        {
+          "date": "20261227T231500Z",
+          "value": 14.2857
+        },
+        {
+          "date": "20261228T000000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T003000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T010000Z",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "series": "Mongolia Volume Intensity",
+      "data": [
+        {
+          "date": "20261227T230000Z",
+          "value": 0
+        },
+        {
+          "date": "20261227T231500Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T000000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T003000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T010000Z",
+          "value": 50
+        }
+      ]
+    },
+    {
+      "series": "Argentina Volume Intensity",
+      "data": [
+        {
+          "date": "20261227T230000Z",
+          "value": 8.9552
+        },
+        {
+          "date": "20261227T231500Z",
+          "value": 8.1395
+        },
+        {
+          "date": "20261228T000000Z",
+          "value": 10.1695
+        },
+        {
+          "date": "20261228T003000Z",
+          "value": 15.3846
+        },
+        {
+          "date": "20261228T010000Z",
+          "value": 6.9767
+        }
+      ]
+    }
+  ]
+}

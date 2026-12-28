@@ -1,0 +1,83 @@
+{
+  "query_details": {
+    "title": "\"environment\" ",
+    "date_resolution": "15m"
+  },
+  "timeline": [
+    {
+      "series": "Thai Volume Intensity",
+      "data": [
+        {
+          "date": "20261228T023000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T033000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T041500Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T050000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T051500Z",
+          "value": 18.8679
+        }
+      ]
+    },
+    {
+      "series": "Greek Volume Intensity",
+      "data": [
+        {
+          "date": "20261228T023000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T033000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T041500Z",
+          "value": 5.8824
+        },
+        {
+          "date": "20261228T050000Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T051500Z",
+          "value": 5.5556
+        }
+      ]
+    },
+    {
+      "series": "Nepali Volume Intensity",
+      "data": [
+        {
+          "date": "20261228T023000Z",
+          "value": 7.1429
+        },
+        {
+          "date": "20261228T033000Z",
+          "value": 4.5455
+        },
+        {
+          "date": "20261228T041500Z",
+          "value": 0
+        },
+        {
+          "date": "20261228T050000Z",
+          "value": 11.1111
+        },
+        {
+          "date": "20261228T051500Z",
+          "value": 0
+        }
+      ]
+    }
+  ]
+}

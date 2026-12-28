@@ -1,36 +1,51 @@
-import unittest.mock
-import pandas as pd
+import json
 import unittest
-from datetime import datetime, timedelta
+import unittest.mock
+from pathlib import Path
+
+import pandas as pd
+import responses
 
 from gdeltdoc import GdeltDoc, Filters
 from gdeltdoc.errors import RateLimitError
 from tests.test_errors import build_response
 
+API_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
+FIXTURES = Path(__file__).parent / "fixtures"
 
-class ArticleSearchTestCast(unittest.TestCase):
+
+def load_fixture(mode: str) -> dict:
+    return json.loads((FIXTURES / f"{mode}.json").read_text(encoding="utf-8"))
+
+
+class MockApiTestCase(unittest.TestCase):
+    """
+    Replaces the GDELT API with canned responses. Any request that hasn't been
+    mocked raises a `ConnectionError`, so these tests never use the network.
+    """
+
+    def setUp(self):
+        self.api = responses.RequestsMock()
+        self.api.start()
+        self.addCleanup(self.api.stop)
+        self.filters = Filters(keyword="environment", timespan="1d")
+
+    def mock_response(self, body) -> None:
+        self.api.get(API_URL, json=body)
+
+
+class ArticleSearchTestCase(MockApiTestCase):
     """
     Test that the API client behaves correctly when doing an article search query
     """
 
-    def setUp(self):
-        self.start_date = (datetime.today() - timedelta(days=7)).strftime("%Y-%m-%d")
-        self.end_date = (datetime.today() - timedelta(days=6)).strftime("%Y-%m-%d")
+    def test_returns_the_articles_as_a_df(self):
+        fixture = load_fixture("artlist")
+        self.mock_response(fixture)
+        articles = GdeltDoc().article_search(self.filters)
 
-        f = Filters(
-            keyword="environment", start_date=self.start_date, end_date=self.end_date
-        )
-        self.articles = GdeltDoc().article_search(f)
-
-    def tearDown(self):
-        pass
-
-    def test_articles_is_a_df(self):
-        self.assertEqual(type(self.articles), pd.DataFrame)
-
-    def test_correct_columns(self):
         self.assertEqual(
-            list(self.articles.columns),
+            list(articles.columns),
             [
                 "url",
                 "url_mobile",
@@ -42,89 +57,103 @@ class ArticleSearchTestCast(unittest.TestCase):
                 "sourcecountry",
             ],
         )
+        self.assertEqual(articles.to_dict("records"), fixture["articles"])
 
-    def test_rows_returned(self):
-        # This test could fail if there really are no articles
-        # that match the filter, but given the query used for
-        # This tests could fail if there really are no articles
-        # that match the filter, but given the query used for
-        # testing that's very unlikely.
-        self.assertGreaterEqual(self.articles.shape[0], 1)
+    def test_handles_empty_API_response(self):
+        self.mock_response({})
+        articles = GdeltDoc().article_search(self.filters)
+        self.assertIsInstance(articles, pd.DataFrame)
+        self.assertTrue(articles.empty)
 
 
-class TimelineSearchTestCase(unittest.TestCase):
+class TimelineSearchTestCase(MockApiTestCase):
     """
     Test that the various modes of timeline search behave correctly.
     """
 
-    # Make one set of API calls per tests suite run, not one per test
-    @classmethod
-    def setUpClass(cls):
-        cls.start_date = (datetime.today() - timedelta(days=7)).strftime("%Y-%m-%d")
-        cls.end_date = (datetime.today() - timedelta(days=6)).strftime("%Y-%m-%d")
+    def test_each_mode_returns_a_column_per_series(self):
+        for mode in [
+            "timelinevol",
+            "timelinevolraw",
+            "timelinelang",
+            "timelinetone",
+            "timelinesourcecountry",
+        ]:
+            with self.subTest(mode):
+                fixture = load_fixture(mode)
+                self.api.reset()
+                self.mock_response(fixture)
+                result = GdeltDoc().timeline_search(mode, self.filters)
 
-        f = Filters(
-            keyword="environment", start_date=cls.start_date, end_date=cls.end_date
+                series = fixture["timeline"]
+                expected_columns = ["datetime"] + [s["series"] for s in series]
+                if mode == "timelinevolraw":
+                    expected_columns.append("All Articles")
+                self.assertEqual(list(result.columns), expected_columns)
+
+                for s in series:
+                    self.assertEqual(
+                        list(result[s["series"]]), [e["value"] for e in s["data"]]
+                    )
+
+                self.assertIsInstance(result["datetime"].dtype, pd.DatetimeTZDtype)
+                self.assertEqual(
+                    list(result["datetime"].dt.strftime("%Y%m%dT%H%M%SZ")),
+                    [e["date"] for e in series[0]["data"]],
+                )
+
+    def test_vol_raw_includes_the_total_number_of_articles(self):
+        fixture = load_fixture("timelinevolraw")
+        self.mock_response(fixture)
+        result = GdeltDoc().timeline_search("timelinevolraw", self.filters)
+        self.assertEqual(
+            list(result["All Articles"]),
+            [e["norm"] for e in fixture["timeline"][0]["data"]],
         )
 
-        gd = GdeltDoc()
-        cls.all_results = [
-            gd.timeline_search(mode, f)
-            for mode in [
-                "timelinevol",
-                "timelinevolraw",
-                "timelinelang",
-                "timelinetone",
-                "timelinesourcecountry",
-            ]
-        ]
-
-    def test_all_modes_return_a_df(self):
-        self.assertTrue(
-            all([type(result) == pd.DataFrame for result in self.all_results])
-        )
-
-    def test_all_modes_return_data(self):
-        self.assertTrue(all([result.shape[0] >= 1 for result in self.all_results]))
+    def test_handles_empty_API_response(self):
+        for body in [{}, {"timeline": []}]:
+            with self.subTest(body):
+                self.api.reset()
+                self.mock_response(body)
+                result = GdeltDoc().timeline_search("timelinetone", self.filters)
+                self.assertIsInstance(result, pd.DataFrame)
+                self.assertTrue(result.empty)
 
     def test_unsupported_mode(self):
         with self.assertRaisesRegex(ValueError, "not in supported API modes"):
-            GdeltDoc().timeline_search(
-                "unsupported",
-                Filters(
-                    keyword="environment",
-                    start_date=self.start_date,
-                    end_date=self.end_date,
-                ),
-            )
-
-    def test_vol_has_two_columns(self):
-        self.assertEqual(self.all_results[0].shape[1], 2)
-
-    def test_vol_raw_has_three_columns(self):
-        self.assertEqual(self.all_results[1].shape[1], 3)
-
-    def test_handles_empty_API_response(self):
-        gd = GdeltDoc()
-        with unittest.mock.patch.object(gd, "_query") as query_mock:
-            query_mock.return_value = {}
-            result = gd.timeline_search(
-                "timelinetone", Filters(keyword="environment", timespan="1h")
-            )
-            self.assertTrue(type(result) == pd.DataFrame)
-            self.assertEqual(result.shape[0], 0)
+            GdeltDoc().timeline_search("unsupported", self.filters)
 
 
-class QueryTestCase(unittest.TestCase):
+class QueryTestCase(MockApiTestCase):
+    def test_sends_the_filters_and_mode_to_the_api(self):
+        self.mock_response({})
+        GdeltDoc()._query("artlist", self.filters.query_string)
+
+        request = self.api.calls[0].request
+        self.assertEqual(
+            request.params,
+            {
+                "query": '"environment" ',
+                "timespan": "1d",
+                "maxrecords": "250",
+                "mode": "artlist",
+                "format": "json",
+            },
+        )
+        self.assertIn("GDELT DOC Python API client", request.headers["User-Agent"])
 
     def test_handles_invalid_query_string(self):
-        with self.assertRaisesRegex(
-            ValueError, "The query was not valid. The API error message was"
-        ):
+        message = (FIXTURES / "invalid_query.html").read_text(encoding="utf-8")
+        self.api.get(API_URL, body=message, content_type="text/html; charset=utf-8")
+        with self.assertRaises(ValueError) as context:
             GdeltDoc()._query("artlist", "environment&timespan=mins15")
+        self.assertEqual(
+            str(context.exception),
+            "The query was not valid. The API error message was: " + message.strip(),
+        )
 
     def test_raises_an_error_when_response_is_bad_status_code(self):
-        with self.assertRaises(RateLimitError):
-            with unittest.mock.patch("requests.get") as requests_mock:
-                requests_mock.return_value = build_response(429)
+        with unittest.mock.patch("requests.get", return_value=build_response(429)):
+            with self.assertRaises(RateLimitError):
                 GdeltDoc()._query("artlist", "")
