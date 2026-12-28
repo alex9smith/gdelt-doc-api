@@ -34,20 +34,24 @@ def raise_response_error(response: Response) -> None:
     if response.status_code == HttpResponseCodes.OK.value:
         return
 
-    elif response.status_code == HttpResponseCodes.BAD_REQUEST.value:
-        raise BadRequestError(response=response)
+    # The API's own message usually explains the problem, for example how long to wait
+    # when we're rate limited. Limit the length in case it's a whole web page.
+    message = f"{response.status_code} response from the API: {response.text.strip()[:500]}"
+
+    if response.status_code == HttpResponseCodes.BAD_REQUEST.value:
+        raise BadRequestError(message, response=response)
 
     elif response.status_code == HttpResponseCodes.NOT_FOUND.value:
-        raise NotFoundError(response=response)
+        raise NotFoundError(message, response=response)
 
     elif response.status_code == HttpResponseCodes.RATE_LIMIT.value:
-        raise RateLimitError(response=response)
+        raise RateLimitError(message, response=response)
 
     elif response.status_code >= 400 and response.status_code < 500:
-        raise ClientRequestError(response=response)
+        raise ClientRequestError(message, response=response)
 
     elif response.status_code >= 500 and response.status_code < 600:
-        raise ServerError(response=response)
+        raise ServerError(message, response=response)
 
     else:
-        raise HTTPError(response=response)
+        raise HTTPError(message, response=response)
