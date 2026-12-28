@@ -16,6 +16,9 @@ Convert datetimes with a timezone to UTC (#74)
 Line up the series in a timeline by date (#74)
 Add a timeout to API requests (#75)
 Raise a clearer error when the API returns an empty or incomplete response (#75)
+Include the API's message in errors for non-200 status codes (#77)
+Raise an `InvalidQueryError` when the API rejects a query (#77)
+Allow the request timeout to be changed (#77)
 
 ## 1.12.1
 

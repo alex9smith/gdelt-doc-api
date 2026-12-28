@@ -89,6 +89,17 @@ You must pass either `start_date` and `end_date`, or `timespan`
 - tone_absolute - The same as `tone` but ignores the positive/negative sign and lets you search for high emotion or low emotion articles, regardless of whether they were happy or sad in tone
 - `sort` - The order to return results in. Must be one of `DateDesc` or `DateAsc` to sort by publication date, `ToneDesc` or `ToneAsc` to sort by tone, or `HybridRel` to sort by a combination of relevance and the popularity of the outlet.
 
+### Errors
+
+The API only allows one request every 5 seconds. If you go over that you'll get a `RateLimitError`, so you may want to wait and try again.
+
+All of these can be imported from `gdeltdoc.errors`:
+
+- `RateLimitError`, `BadRequestError`, `NotFoundError`, `ClientRequestError` and `ServerError` are raised when the API returns an error status code. They're all subclasses of `requests.HTTPError`.
+- `InvalidQueryError` is raised when the API says that the query isn't valid. It's a subclass of `ValueError`.
+
+The API can be slow to respond. By default, requests raise a `requests.Timeout` after 120 seconds. To change that, pass a different number of seconds to the client, eg. `GdeltDoc(timeout=60)`.
+
 ## Developing gdelt-doc-api
 
 PRs & issues are very welcome!

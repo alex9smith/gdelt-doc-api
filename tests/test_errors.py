@@ -46,3 +46,15 @@ class RaiseResponseErrorTestCase(unittest.TestCase):
     def test_raises_http_error_when_status_unhandled(self):
         with self.assertRaises(HTTPError):
             raise_response_error(build_response(600))
+
+    def test_errors_include_the_message_and_response(self):
+        for status_code in [400, 403, 404, 429, 503, 600]:
+            with self.subTest(status_code):
+                response = build_response(status_code)
+                with self.assertRaises(HTTPError) as context:
+                    raise_response_error(response)
+                self.assertEqual(
+                    str(context.exception),
+                    f"{status_code} response from the API: text",
+                )
+                self.assertIs(context.exception.response, response)
