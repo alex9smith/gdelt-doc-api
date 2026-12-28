@@ -31,7 +31,10 @@ def load_json(json_message: Union[str, bytes], max_characters_to_remove: int = 1
                 ) from e
 
             if characters_removed >= max_characters_to_remove:
-                raise ValueError("Max recursion depth is reached.") from e
+                raise ValueError(
+                    "Couldn't parse the API response after removing "
+                    f"{characters_removed} characters: {e}"
+                ) from e
 
             json_message = json_message[: e.pos] + " " + json_message[e.pos + 1 :]
             characters_removed += 1
