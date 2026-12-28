@@ -50,7 +50,7 @@ class LoadJsonTestCase(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual(load_json(message), expected)
 
-    def test_max_depth_limits_the_number_of_replacements(self):
+    def test_limits_the_number_of_replacements(self):
         message = b'{"a": "\x01\x01\x01"}'
         self.assertEqual(load_json(message, 3), {"a": "   "})
         with self.assertRaisesRegex(ValueError, "after removing 2 characters"):

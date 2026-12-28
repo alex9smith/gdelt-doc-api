@@ -166,6 +166,17 @@ class QueryTestCase(MockApiTestCase):
         )
         self.assertIn("GDELT DOC Python API client", request.headers["User-Agent"])
 
+    def test_limits_the_number_of_characters_removed_from_the_response(self):
+        self.api.get(
+            API_URL, body=b'{"a": "\x01\x01"}', content_type="application/json"
+        )
+        client = GdeltDoc(max_characters_to_remove=2)
+        self.assertEqual(client._query("artlist", ""), {"a": "  "})
+
+        client = GdeltDoc(max_characters_to_remove=1)
+        with self.assertRaisesRegex(ValueError, "after removing 1 characters"):
+            client._query("artlist", "")
+
     def test_sets_a_timeout(self):
         self.mock_response({})
         GdeltDoc()._query("artlist", self.filters.query_string)

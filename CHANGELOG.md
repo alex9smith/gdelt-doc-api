@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+Breaking change: rename the `json_parsing_max_depth` parameter of `GdeltDoc` to `max_characters_to_remove` (#75)
+
 Add a `sort` filter to set the order of the results (#73)
 Encode special characters like `&` and `#` in filters (#74)
 Raise a `ValueError` when `end_date` is passed without `start_date`, or a timespan doesn't include a number (#74)

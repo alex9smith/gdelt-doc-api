@@ -56,15 +56,15 @@ class GdeltDoc:
         for more information about the tone metric.
     """
 
-    def __init__(self, json_parsing_max_depth: int = 100) -> None:
+    def __init__(self, max_characters_to_remove: int = 100) -> None:
         """
         Params
         ------
-        json_parsing_max_depth
-            A parameter for the json parsing function that removes illegal character. If 100 it will remove at max
-            100 characters before exiting with an exception
+        max_characters_to_remove
+            The API sometimes returns JSON that includes illegal characters. This is how many of
+            them to remove from a response before giving up and raising a `ValueError`.
         """
-        self.max_depth_json_parsing = json_parsing_max_depth
+        self.max_characters_to_remove = max_characters_to_remove
 
     def article_search(self, filters: Filters) -> pd.DataFrame:
         """
@@ -188,4 +188,4 @@ class GdeltDoc:
                 f"The query was not valid. The API error message was: {response.text.strip()}"
             )
 
-        return load_json(response.content, self.max_depth_json_parsing)
+        return load_json(response.content, self.max_characters_to_remove)
