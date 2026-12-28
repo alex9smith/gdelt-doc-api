@@ -9,6 +9,10 @@ from gdeltdoc.helpers import load_json
 from gdeltdoc.errors import raise_response_error
 from gdeltdoc._version import version
 
+# How long to wait for the API, in seconds. This is deliberately generous because it
+# often takes 15 seconds or more just to connect.
+REQUEST_TIMEOUT = 120
+
 
 class GdeltDoc:
     """
@@ -170,6 +174,7 @@ class GdeltDoc:
         response = requests.get(
             f"https://api.gdeltproject.org/api/v2/doc/doc?query={query_string}&mode={mode}&format=json",
             headers=headers,
+            timeout=REQUEST_TIMEOUT,
         )
 
         raise_response_error(response=response)

@@ -166,6 +166,11 @@ class QueryTestCase(MockApiTestCase):
         )
         self.assertIn("GDELT DOC Python API client", request.headers["User-Agent"])
 
+    def test_sets_a_timeout(self):
+        self.mock_response({})
+        GdeltDoc()._query("artlist", self.filters.query_string)
+        self.assertEqual(self.api.calls[0].request.req_kwargs["timeout"], 120)
+
     def test_special_characters_are_sent_as_part_of_the_query(self):
         cases = [
             ({"keyword": "AT&T"}, '"AT&T" '),
