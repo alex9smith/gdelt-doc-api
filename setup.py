@@ -22,11 +22,11 @@ setuptools.setup(
     description="A client for the GDELT 2.0 Doc API",
     long_description=long_description,
     long_description_content_type="text/markdown",
+    license_expression="MIT",
     url="https://github.com/alex9smith/gdelt-doc-api",
     packages=setuptools.find_packages(include=["gdeltdoc", "gdeltdoc.*"]),
     classifiers=[
         "Programming Language :: Python :: 3",
-        "License :: OSI Approved :: MIT License",
         "Operating System :: OS Independent",
     ],
     python_requires=">=3.10",
