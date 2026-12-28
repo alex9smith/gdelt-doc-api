@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
-from gdeltdoc.helpers import format_date, load_json
+from gdeltdoc.helpers import encode_special_characters, format_date, load_json
 
 
 class FormatDateTestCase(unittest.TestCase):
@@ -54,3 +54,18 @@ class LoadJsonTestCase(unittest.TestCase):
         self.assertEqual(load_json(message, 3), {"a": "   "})
         with self.assertRaisesRegex(ValueError, "Max recursion depth"):
             load_json(message, 2)
+
+
+class EncodeSpecialCharactersTestCase(unittest.TestCase):
+    def test_encodes_special_characters(self):
+        cases = {
+            "climate change": "climate change",
+            "AT&T": "AT%26T",
+            "C#": "C%23",
+            "C++": "C%2B%2B",
+            "50% off": "50%25 off",
+            "AT%26T": "AT%26T",
+        }
+        for value, expected in cases.items():
+            with self.subTest(value):
+                self.assertEqual(encode_special_characters(value), expected)

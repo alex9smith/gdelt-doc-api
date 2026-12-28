@@ -7,7 +7,7 @@ except ImportError:
 
 from string import ascii_lowercase, digits
 from gdeltdoc.validation import validate_sort, validate_tone
-from gdeltdoc.helpers import Date, format_date
+from gdeltdoc.helpers import Date, encode_special_characters, format_date
 
 Filter = Union[List[str], str]
 
@@ -241,6 +241,10 @@ class Filters:
 
         if repeat:
             self.query_params.append(repeat)
+
+        # Everything up to here came from the user. The rest are separate URL parameters
+        # so the & in those mustn't be encoded.
+        self.query_params = [encode_special_characters(p) for p in self.query_params]
 
         if start_date and end_date:
             self.query_params.append(f"&startdatetime={format_date(start_date)}")

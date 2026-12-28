@@ -1,6 +1,7 @@
 from typing import Union
 
 import json
+import re
 from datetime import datetime, timezone
 
 Date = Union[str, datetime]
@@ -49,3 +50,14 @@ def format_date(date: Date) -> str:
         return date.strftime("%Y%m%d%H%M%S")
     else:
         raise ValueError(f"Unsupported type for date: {type(date), {date}}")
+
+
+def encode_special_characters(value: str) -> str:
+    """
+    Percent-encode the characters that have a special meaning in a URL, so they're
+    sent as part of the query rather than ending it early.
+
+    Values that have already been percent-encoded are left as they are.
+    """
+    value = re.sub(r"%(?![0-9A-Fa-f]{2})", "%25", value)
+    return value.replace("&", "%26").replace("#", "%23").replace("+", "%2B")
