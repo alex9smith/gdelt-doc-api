@@ -93,6 +93,53 @@ class FiltersTestCase(unittest.TestCase):
             '"airline" &startdatetime=20200301000000&enddatetime=20200302000000&maxrecords=250',
         )
 
+    def test_each_filter_uses_the_right_api_parameter(self):
+        cases = [
+            ({"domain": "cnn.com"}, "domain:cnn.com "),
+            ({"domain_exact": "cnn.com"}, "domainis:cnn.com "),
+            ({"country": "UK"}, "sourcecountry:UK "),
+            ({"country": ["UK", "US"]}, "(sourcecountry:UK OR sourcecountry:US) "),
+            ({"language": "eng"}, "sourcelang:eng "),
+            ({"theme": "LEADER"}, "theme:LEADER "),
+            ({"tone": "<-5"}, "tone<-5 "),
+            ({"tone_absolute": ">10"}, "toneabs>10 "),
+            ({"near": near(5, "airline", "crisis")}, 'near5:"airline crisis" '),
+            ({"repeat": repeat(3, "planet")}, 'repeat3:"planet" '),
+            (
+                {"keyword": ["climate change", "airline"]},
+                '("climate change" OR airline) ',
+            ),
+        ]
+        for filters, expected in cases:
+            with self.subTest(filters):
+                self.assertEqual(
+                    Filters(timespan="1d", **filters).query_string,
+                    expected + "&timespan=1d&maxrecords=250",
+                )
+
+    def test_num_records(self):
+        f = Filters(keyword="airline", timespan="1d", num_records=10)
+        self.assertEqual(f.query_string, '"airline" &timespan=1d&maxrecords=10')
+
+    def test_rejects_too_many_records(self):
+        with self.assertRaisesRegex(ValueError, "num_records must 250 or less"):
+            Filters(keyword="airline", timespan="1d", num_records=251)
+
+    def test_rejects_invalid_date_arguments(self):
+        start, end = "2020-03-01", "2020-03-02"
+        cases = [
+            ({}, "Must provide either"),
+            (
+                {"start_date": start, "end_date": end, "timespan": "1d"},
+                "Can only provide either",
+            ),
+            ({"start_date": start}, "Must provide both"),
+        ]
+        for dates, message in cases:
+            with self.subTest(dates):
+                with self.assertRaisesRegex(ValueError, message):
+                    Filters(keyword="airline", **dates)
+
 
 class NearTestCast(unittest.TestCase):
     """
@@ -144,6 +191,10 @@ class MultiNearTestCast(unittest.TestCase):
             + "AND "
             + near(10, "airline", "climate", "change"),
         )
+
+    def test_checks_method(self):
+        with self.assertRaisesRegex(ValueError, "method must be one of AND or OR"):
+            multi_near([(5, "airline", "crisis")], method="NOT_A_METHOD")
 
 
 class RepeatTestCase(unittest.TestCase):
