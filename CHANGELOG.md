@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.0.0
 
 Breaking change: rename the `json_parsing_max_depth` parameter of `GdeltDoc` to `max_characters_to_remove` (#75)
 Breaking change: raise a `ValueError` when a date string isn't in YYYY-MM-DD format (#76)
