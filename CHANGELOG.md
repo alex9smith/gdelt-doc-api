@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.1
+
+Fix installing from the source distribution and stop including the tests in the package (#69)
+Raise a `NotImplementedError` when multiple tones are passed to a filter (#70)
+
 ## 1.12.0
 
 Raise custom errors when the GDELT API returns a non-200 status code (#66)
