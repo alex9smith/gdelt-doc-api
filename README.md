@@ -87,6 +87,7 @@ You must pass either `start_date` and `end_date`, or `timespan`
 - `repeat` - Return articles containing a single word repeated at least a number of times. Use `repeat()` to construct. eg. `repeat =repeat(3, "environment")`, or `multi_repeat()` if you want to use multiple restrictions eg. `repeat = multi_repeat([(2, "airline"), (3, "airport")], "AND")`
 - `tone` - Return articles above or below a particular tone score (ie more positive or more negative than a certain threshold). To use, specify either a greater than or less than sign and a positive or negative number (either an integer or floating point number). To find fairly positive articles, use `tone=">5"` or to search for fairly negative articles, use `tone="<-5"`
 - tone_absolute - The same as `tone` but ignores the positive/negative sign and lets you search for high emotion or low emotion articles, regardless of whether they were happy or sad in tone
+- `sort` - The order to return results in. Must be one of `DateDesc` or `DateAsc` to sort by publication date, `ToneDesc` or `ToneAsc` to sort by tone, or `HybridRel` to sort by a combination of relevance and the popularity of the outlet.
 
 ## Developing gdelt-doc-api
 
