@@ -13,6 +13,17 @@ from gdeltdoc._version import version
 # often takes 15 seconds or more just to connect.
 REQUEST_TIMEOUT = 120
 
+ARTICLE_COLUMNS = [
+    "url",
+    "url_mobile",
+    "title",
+    "seendate",
+    "socialimage",
+    "domain",
+    "language",
+    "sourcecountry",
+]
+
 
 class GdeltDoc:
     """
@@ -81,11 +92,11 @@ class GdeltDoc:
         pd.DataFrame
             A pandas DataFrame of the articles returned from the API.
         """
-        articles = self._query("artlist", filters.query_string)
-        if "articles" in articles:
-            return pd.DataFrame(articles["articles"])
-        else:
-            return pd.DataFrame()
+        articles = self._query("artlist", filters.query_string).get("articles")
+        if not articles:
+            return pd.DataFrame(columns=ARTICLE_COLUMNS)
+
+        return pd.DataFrame(articles)
 
     def timeline_search(self, mode: str, filters: Filters) -> pd.DataFrame:
         """
