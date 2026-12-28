@@ -1,3 +1,4 @@
+import sys
 import unittest
 from datetime import datetime, timedelta, timezone
 
@@ -54,6 +55,20 @@ class LoadJsonTestCase(unittest.TestCase):
         self.assertEqual(load_json(message, 3), {"a": "   "})
         with self.assertRaisesRegex(ValueError, "Max recursion depth"):
             load_json(message, 2)
+
+    def test_can_replace_more_characters_than_the_python_recursion_limit(self):
+        count = sys.getrecursionlimit() + 1
+        message = b'{"a": "' + b"\x01" * count + b'"}'
+        self.assertEqual(load_json(message, count), {"a": " " * count})
+
+    def test_replaces_invalid_utf8(self):
+        self.assertEqual(load_json(b'{"a": "x\xffy"}'), {"a": "x\ufffdy"})
+
+    def test_raises_when_the_message_is_empty_or_incomplete(self):
+        for message in [b"", b'{"a": [1, 2', b'{"a": "x']:
+            with self.subTest(message):
+                with self.assertRaisesRegex(ValueError, "empty or incomplete"):
+                    load_json(message)
 
 
 class EncodeSpecialCharactersTestCase(unittest.TestCase):
