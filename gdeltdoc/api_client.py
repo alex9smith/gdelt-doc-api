@@ -6,7 +6,7 @@ from gdeltdoc.filters import Filters
 from typing import Dict, List
 
 from gdeltdoc.helpers import load_json
-from gdeltdoc.errors import raise_response_error
+from gdeltdoc.errors import InvalidQueryError, raise_response_error
 from gdeltdoc._version import version
 
 # How long to wait for the API, in seconds. This is deliberately generous because it
@@ -199,10 +199,9 @@ class GdeltDoc:
 
         # Sometimes the API responds to an invalid request with a 200 status code
         # and a text/html content type. I can't figure out a pattern for when that happens so
-        # this raises a ValueError with the response content instead of one of the library's
-        # custom error types.
+        # this raises an error with the response content instead of one based on the status code.
         if "text/html" in response.headers["content-type"]:
-            raise ValueError(
+            raise InvalidQueryError(
                 f"The query was not valid. The API error message was: {response.text.strip()}"
             )
 

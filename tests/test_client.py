@@ -7,7 +7,7 @@ import pandas as pd
 import responses
 
 from gdeltdoc import GdeltDoc, Filters, near, repeat
-from gdeltdoc.errors import RateLimitError
+from gdeltdoc.errors import InvalidQueryError, RateLimitError
 from tests.test_errors import build_response
 
 API_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
@@ -226,12 +226,14 @@ class QueryTestCase(MockApiTestCase):
     def test_handles_invalid_query_string(self):
         message = (FIXTURES / "invalid_query.html").read_text(encoding="utf-8")
         self.api.get(API_URL, body=message, content_type="text/html; charset=utf-8")
-        with self.assertRaises(ValueError) as context:
+        with self.assertRaises(InvalidQueryError) as context:
             GdeltDoc()._query("artlist", "environment&timespan=mins15")
         self.assertEqual(
             str(context.exception),
             "The query was not valid. The API error message was: " + message.strip(),
         )
+        # So that existing code which catches this still works
+        self.assertIsInstance(context.exception, ValueError)
 
     def test_raises_an_error_when_response_is_bad_status_code(self):
         with unittest.mock.patch("requests.get", return_value=build_response(429)):

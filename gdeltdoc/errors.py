@@ -30,6 +30,10 @@ class ServerError(HTTPError):
     """Raised when the response from the API is a 5XX status"""
 
 
+class InvalidQueryError(ValueError):
+    """Raised when the API says that the query isn't valid, which it does with a 200 status"""
+
+
 def raise_response_error(response: Response) -> None:
     if response.status_code == HttpResponseCodes.OK.value:
         return
