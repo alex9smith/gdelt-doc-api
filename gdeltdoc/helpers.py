@@ -49,10 +49,15 @@ def format_date(date: Date) -> str:
     to already be in UTC.
     """
     if type(date) == str:
-        return f'{date.replace("-", "")}000000'
-    elif isinstance(date, datetime):
+        try:
+            date = datetime.strptime(date, "%Y-%m-%d")
+        except ValueError as e:
+            raise ValueError(f"Date {date} is invalid. Must be in YYYY-MM-DD format") from e
+
+    if isinstance(date, datetime):
         if date.tzinfo is not None:
             date = date.astimezone(timezone.utc)
+
         return date.strftime("%Y%m%d%H%M%S")
     else:
         raise ValueError(f"Unsupported type for date: {type(date), {date}}")
