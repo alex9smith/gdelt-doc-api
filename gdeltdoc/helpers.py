@@ -7,31 +7,37 @@ from datetime import datetime, timezone
 Date = Union[str, datetime]
 
 
-def load_json(json_message, max_recursion_depth: int = 100, recursion_depth: int = 0):
+def load_json(json_message: Union[str, bytes], max_characters_to_remove: int = 100):
     """
     tries to load a JSON formatted string and removes offending characters if present.
 
     :param json_message: The JSON string to load.
-    :param max_recursion_depth: The maximum recursion depth allowed.
-    :param recursion_depth: The current recursion depth.
+    :param max_characters_to_remove: How many characters to remove before giving up.
     :return: The parsed JSON object.
     """
-    try:
-        if isinstance(json_message, bytes):
-            json_message = json_message.decode()
-        result = json.loads(json_message)
+    if isinstance(json_message, bytes):
+        json_message = json_message.decode(errors="replace")
 
-    except ValueError as e:
-        if recursion_depth >= max_recursion_depth:
-            raise ValueError("Max recursion depth is reached.")
+    characters_removed = 0
+    while True:
+        try:
+            return json.loads(json_message)
 
-        idx_to_replace = int(e.args[0].split(" ")[-1][:-1])
-        json_message = (
-            json_message[:idx_to_replace] + " " + json_message[idx_to_replace + 1 :]  # type: ignore
-        )
-        return load_json(json_message, max_recursion_depth, recursion_depth + 1)
+        except json.JSONDecodeError as e:
+            # The message ended too early so there's no character to remove
+            if e.pos >= len(json_message):
+                raise ValueError(
+                    f"The API response was empty or incomplete: {e}"
+                ) from e
 
-    return result
+            if characters_removed >= max_characters_to_remove:
+                raise ValueError(
+                    "Couldn't parse the API response after removing "
+                    f"{characters_removed} characters: {e}"
+                ) from e
+
+            json_message = json_message[: e.pos] + " " + json_message[e.pos + 1 :]
+            characters_removed += 1
 
 
 def format_date(date: Date) -> str:
