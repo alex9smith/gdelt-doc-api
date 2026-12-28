@@ -3,6 +3,11 @@
 ## Unreleased
 
 Breaking change: rename the `json_parsing_max_depth` parameter of `GdeltDoc` to `max_characters_to_remove` (#75)
+Breaking change: raise a `ValueError` when a date string isn't in YYYY-MM-DD format (#76)
+Breaking change: return the `seendate` of articles as a datetime (#76)
+Breaking change: include the columns when an article search has no results (#76)
+Breaking change: only allow arguments to `Filters` to be passed by name (#76)
+Breaking change: drop support for Python 3.10 (#76)
 
 Add a `sort` filter to set the order of the results (#73)
 Encode special characters like `&` and `#` in filters (#74)

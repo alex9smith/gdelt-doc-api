@@ -1,9 +1,4 @@
-from typing import Optional, List, Union, Tuple
-
-try:
-    from typing import Unpack
-except ImportError:
-    from typing_extensions import Unpack
+from typing import Optional, List, Union, Tuple, Unpack
 
 from string import ascii_lowercase, digits
 from gdeltdoc.validation import validate_sort, validate_tone
@@ -92,6 +87,7 @@ class Filters:
 
     def __init__(
         self,
+        *,
         start_date: Optional[Date] = None,
         end_date: Optional[Date] = None,
         timespan: Optional[str] = None,

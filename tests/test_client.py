@@ -57,13 +57,30 @@ class ArticleSearchTestCase(MockApiTestCase):
                 "sourcecountry",
             ],
         )
+        self.assertIsInstance(articles["seendate"].dtype, pd.DatetimeTZDtype)
+        articles["seendate"] = articles["seendate"].dt.strftime("%Y%m%dT%H%M%SZ")
         self.assertEqual(articles.to_dict("records"), fixture["articles"])
 
-    def test_handles_empty_API_response(self):
-        self.mock_response({})
+    def test_keeps_articles_with_an_invalid_date(self):
+        fixture = load_fixture("artlist")
+        fixture["articles"][0]["seendate"] = ""
+        self.mock_response(fixture)
         articles = GdeltDoc().article_search(self.filters)
-        self.assertIsInstance(articles, pd.DataFrame)
-        self.assertTrue(articles.empty)
+        self.assertEqual(
+            list(articles["seendate"].isna()),
+            [True] + [False] * (len(fixture["articles"]) - 1),
+        )
+
+    def test_handles_empty_API_response(self):
+        expected_columns = list(load_fixture("artlist")["articles"][0])
+        for body in [{}, {"articles": []}]:
+            with self.subTest(body):
+                self.api.reset()
+                self.mock_response(body)
+                articles = GdeltDoc().article_search(self.filters)
+                self.assertTrue(articles.empty)
+                self.assertEqual(list(articles.columns), expected_columns)
+                self.assertIsInstance(articles["seendate"].dtype, pd.DatetimeTZDtype)
 
 
 class TimelineSearchTestCase(MockApiTestCase):

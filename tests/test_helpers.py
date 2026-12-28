@@ -16,6 +16,12 @@ class FormatDateTestCase(unittest.TestCase):
         date = datetime(year=2020, month=1, day=1, hour=12, minute=30, second=30)
         self.assertEqual("20200101123030", format_date(date))
 
+    def test_raises_when_a_string_is_not_in_the_right_format(self):
+        for date in ["01/02/2024", "20240201", "2024-02-30", "2024-02-01 12:00", ""]:
+            with self.subTest(date):
+                with self.assertRaisesRegex(ValueError, "Must be in YYYY-MM-DD"):
+                    format_date(date)
+
     def test_converts_datetimes_with_a_timezone_to_utc(self):
         date = datetime(2020, 1, 1, 2, tzinfo=timezone(timedelta(hours=5)))
         self.assertEqual("20191231210000", format_date(date))
