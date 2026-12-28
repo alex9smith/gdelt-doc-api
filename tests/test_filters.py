@@ -117,6 +117,10 @@ class FiltersTestCase(unittest.TestCase):
                     expected + "&timespan=1d&maxrecords=250",
                 )
 
+    def test_arguments_must_be_passed_by_name(self):
+        with self.assertRaises(TypeError):
+            Filters("2020-03-01", "2020-03-02")
+
     def test_num_records(self):
         f = Filters(keyword="airline", timespan="1d", num_records=10)
         self.assertEqual(f.query_string, '"airline" &timespan=1d&maxrecords=10')

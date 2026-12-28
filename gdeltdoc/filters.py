@@ -92,6 +92,7 @@ class Filters:
 
     def __init__(
         self,
+        *,
         start_date: Optional[Date] = None,
         end_date: Optional[Date] = None,
         timespan: Optional[str] = None,
