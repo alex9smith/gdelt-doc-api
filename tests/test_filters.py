@@ -272,3 +272,30 @@ class ToneFilterToStringTestCase(unittest.TestCase):
             NotImplementedError, "Multiple tone values are not supported yet"
         ):
             Filters._tone_to_string("tone", [">5", "<10"])
+
+
+class SortFilterTestCase(unittest.TestCase):
+    def test_sort_appended_to_query_string(self):
+        f = Filters(
+            keyword="airline",
+            start_date="2020-03-01",
+            end_date="2020-03-02",
+            sort="DateDesc",
+        )
+        self.assertEqual(
+            f.query_string,
+            '"airline" &startdatetime=20200301000000&enddatetime=20200302000000&maxrecords=250&sort=DateDesc',
+        )
+
+    def test_sort_omitted_when_not_set(self):
+        f = Filters(keyword="airline", start_date="2020-03-01", end_date="2020-03-02")
+        self.assertNotIn("&sort=", f.query_string)
+
+    def test_rejects_invalid_sort(self):
+        with self.assertRaisesRegex(ValueError, "is invalid"):
+            Filters(
+                keyword="airline",
+                start_date="2020-03-01",
+                end_date="2020-03-02",
+                sort="Relevance",
+            )

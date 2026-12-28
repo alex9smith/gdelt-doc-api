@@ -6,7 +6,7 @@ except ImportError:
     from typing_extensions import Unpack
 
 from string import ascii_lowercase, digits
-from gdeltdoc.validation import validate_tone
+from gdeltdoc.validation import validate_sort, validate_tone
 from gdeltdoc.helpers import Date, format_date
 
 Filter = Union[List[str], str]
@@ -106,6 +106,7 @@ class Filters:
         theme: Optional[Filter] = None,
         tone: Optional[Filter] = None,
         tone_absolute: Optional[Filter] = None,
+        sort: Optional[str] = None,
     ) -> None:
         """
         Construct filters for the GDELT API.
@@ -184,6 +185,14 @@ class Filters:
         tone_absolute
             The same as `tone` but ignores the positive/negative sign and lets you simply search for
             high emotion or low emotion articles, regardless of whether they were happy or sad in tone
+
+        sort
+            Controls the order of results. Must be one of:
+            - "DateDesc", or "DateAsc" - Sorts results by publication date
+            - "ToneDesc" or "ToneAsc" - Sorts results by tone
+            - "HybridRel" - Default relevance sorting mode for content published after September 16, 2018. 
+               Uses a combination of textual relevance and outlet "popularity".
+               Not available for image searches.
         """
         self.query_params: List[str] = []
         self._valid_countries: List[str] = []
@@ -245,6 +254,10 @@ class Filters:
             raise ValueError(f"num_records must 250 or less, not {num_records}")
 
         self.query_params.append(f"&maxrecords={str(num_records)}")
+
+        if sort:
+            validate_sort(sort)
+            self.query_params.append(f"&sort={sort}")
 
     @property
     def query_string(self) -> str:

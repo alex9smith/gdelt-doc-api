@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+Add a `sort` filter to set the order of the results (#73)
+
 ## 1.12.1
 
 Fix installing from the source distribution and stop including the tests in the package (#69)
