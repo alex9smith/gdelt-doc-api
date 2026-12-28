@@ -36,7 +36,7 @@ timeline = gd.timeline_search("timelinevol", f)
 
 ### Article List
 
-The article list mode of the API generates a list of news articles that match the filters. The client returns this as a pandas DataFrame with columns `url`, `url_mobile`, `title`, `seendate`, `socialimage`, `domain`, `language`, `sourcecountry`.
+The article list mode of the API generates a list of news articles that match the filters. The client returns this as a pandas DataFrame with columns `url`, `url_mobile`, `title`, `seendate`, `socialimage`, `domain`, `language`, `sourcecountry`. `seendate` is a datetime in UTC.
 
 ### Timeline Search
 

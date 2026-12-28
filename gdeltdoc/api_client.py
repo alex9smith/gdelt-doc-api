@@ -50,7 +50,7 @@ class GdeltDoc:
     ### Article List
     The article list mode of the API generates a list of news articles that match the filters.
     The client returns this as a pandas DataFrame with columns `url`, `url_mobile`, `title`,
-    `seendate`, `socialimage`, `domain`, `language`, `sourcecountry`.
+    `seendate`, `socialimage`, `domain`, `language`, `sourcecountry`. `seendate` is a datetime in UTC.
 
     ### Timeline Search
     There are 5 available modes when making a timeline search:
@@ -94,9 +94,16 @@ class GdeltDoc:
         """
         articles = self._query("artlist", filters.query_string).get("articles")
         if not articles:
-            return pd.DataFrame(columns=ARTICLE_COLUMNS)
+            formatted = pd.DataFrame(columns=ARTICLE_COLUMNS)
+        else:
+            formatted = pd.DataFrame(articles)
 
-        return pd.DataFrame(articles)
+        # Don't lose all the articles if one of them has a date we can't parse
+        formatted["seendate"] = pd.to_datetime(
+            formatted["seendate"], format="%Y%m%dT%H%M%SZ", utc=True, errors="coerce"
+        )
+
+        return formatted
 
     def timeline_search(self, mode: str, filters: Filters) -> pd.DataFrame:
         """
