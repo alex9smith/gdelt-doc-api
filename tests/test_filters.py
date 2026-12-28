@@ -134,6 +134,8 @@ class FiltersTestCase(unittest.TestCase):
                 "Can only provide either",
             ),
             ({"start_date": start}, "Must provide both"),
+            ({"end_date": end}, "Must provide both"),
+            ({"end_date": end, "timespan": "1d"}, "Must provide both"),
         ]
         for dates, message in cases:
             with self.subTest(dates):

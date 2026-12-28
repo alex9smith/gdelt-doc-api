@@ -202,6 +202,9 @@ class Filters:
         if not start_date and not end_date and not timespan:
             raise ValueError("Must provide either start_date and end_date, or timespan")
 
+        if bool(start_date) != bool(end_date):
+            raise ValueError("Must provide both start_date and end_date")
+
         if start_date and end_date and timespan:
             raise ValueError(
                 "Can only provide either start_date and end_date, or timespan"
@@ -239,10 +242,7 @@ class Filters:
         if repeat:
             self.query_params.append(repeat)
 
-        if start_date:
-            if not end_date:
-                raise ValueError("Must provide both start_date and end_date")
-
+        if start_date and end_date:
             self.query_params.append(f"&startdatetime={format_date(start_date)}")
             self.query_params.append(f"&enddatetime={format_date(end_date)}")
 
