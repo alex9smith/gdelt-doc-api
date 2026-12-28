@@ -7,7 +7,7 @@ except ImportError:
 
 from string import ascii_lowercase, digits
 from gdeltdoc.validation import validate_sort, validate_tone
-from gdeltdoc.helpers import Date, format_date
+from gdeltdoc.helpers import Date, encode_special_characters, format_date
 
 Filter = Union[List[str], str]
 
@@ -202,6 +202,9 @@ class Filters:
         if not start_date and not end_date and not timespan:
             raise ValueError("Must provide either start_date and end_date, or timespan")
 
+        if bool(start_date) != bool(end_date):
+            raise ValueError("Must provide both start_date and end_date")
+
         if start_date and end_date and timespan:
             raise ValueError(
                 "Can only provide either start_date and end_date, or timespan"
@@ -239,10 +242,11 @@ class Filters:
         if repeat:
             self.query_params.append(repeat)
 
-        if start_date:
-            if not end_date:
-                raise ValueError("Must provide both start_date and end_date")
+        # Everything up to here came from the user. The rest are separate URL parameters
+        # so the & in those mustn't be encoded.
+        self.query_params = [encode_special_characters(p) for p in self.query_params]
 
+        if start_date and end_date:
             self.query_params.append(f"&startdatetime={format_date(start_date)}")
             self.query_params.append(f"&enddatetime={format_date(end_date)}")
 
@@ -373,7 +377,7 @@ class Filters:
                 f"Timespan {timespan} is invalid. {unit} is not a supported unit, must be one of {' '.join(VALID_TIMESPAN_UNITS)}"
             )
 
-        if not all(d in digits for d in value):
+        if not value or not all(d in digits for d in value):
             raise ValueError(
                 f"Timespan {timespan} is invalid. {value} could not be converted into an integer"
             )

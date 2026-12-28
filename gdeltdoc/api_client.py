@@ -3,7 +3,7 @@ import pandas as pd
 
 from gdeltdoc.filters import Filters
 
-from typing import Dict
+from typing import Dict, List
 
 from gdeltdoc.helpers import load_json
 from gdeltdoc.errors import raise_response_error
@@ -110,22 +110,30 @@ class GdeltDoc:
         if (timeline == {}) or (len(timeline["timeline"]) == 0):
             return pd.DataFrame()
 
+        # Index each series by date so that pandas lines them up if their dates differ
         results = {
-            "datetime": [entry["date"] for entry in timeline["timeline"][0]["data"]]
+            series["series"]: self._to_series(series["data"], "value")
+            for series in timeline["timeline"]
         }
 
-        for series in timeline["timeline"]:
-            results[series["series"]] = [entry["value"] for entry in series["data"]]
-
         if mode == "timelinevolraw":
-            results["All Articles"] = [
-                entry["norm"] for entry in timeline["timeline"][0]["data"]
-            ]
+            results["All Articles"] = self._to_series(
+                timeline["timeline"][0]["data"], "norm"
+            )
 
-        formatted = pd.DataFrame(results)
+        formatted = pd.DataFrame(results).rename_axis("datetime").reset_index()
         formatted["datetime"] = pd.to_datetime(formatted["datetime"])
 
         return formatted
+
+    @staticmethod
+    def _to_series(data: List[Dict], key: str) -> pd.Series:
+        """
+        Convert the data for one series in a timeline into a pandas Series indexed by date.
+        """
+        return pd.Series(
+            [entry[key] for entry in data], index=[entry["date"] for entry in data]
+        )
 
     def _query(self, mode: str, query_string: str) -> Dict:
         """

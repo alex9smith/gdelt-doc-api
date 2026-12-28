@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import responses
 
-from gdeltdoc import GdeltDoc, Filters
+from gdeltdoc import GdeltDoc, Filters, near, repeat
 from gdeltdoc.errors import RateLimitError
 from tests.test_errors import build_response
 
@@ -111,6 +111,29 @@ class TimelineSearchTestCase(MockApiTestCase):
             [e["norm"] for e in fixture["timeline"][0]["data"]],
         )
 
+    def test_lines_up_series_with_different_dates(self):
+        fixture = load_fixture("timelinelang")
+        first, second = fixture["timeline"][:2]
+        fixture["timeline"] = [first, second]
+        dates = [e["date"] for e in first["data"]]
+        # The first series is missing the first date and the second is missing the last
+        first["data"].pop(0)
+        second["data"].pop()
+        self.mock_response(fixture)
+        result = GdeltDoc().timeline_search("timelinelang", self.filters)
+
+        self.assertEqual(
+            list(result["datetime"].dt.strftime("%Y%m%dT%H%M%SZ")), dates
+        )
+        for series in [first, second]:
+            expected = {e["date"]: e["value"] for e in series["data"]}
+            values = result[series["series"]]
+            for date, value in zip(dates, values):
+                if date in expected:
+                    self.assertEqual(value, expected[date])
+                else:
+                    self.assertTrue(pd.isna(value))
+
     def test_handles_empty_API_response(self):
         for body in [{}, {"timeline": []}]:
             with self.subTest(body):
@@ -142,6 +165,30 @@ class QueryTestCase(MockApiTestCase):
             },
         )
         self.assertIn("GDELT DOC Python API client", request.headers["User-Agent"])
+
+    def test_special_characters_are_sent_as_part_of_the_query(self):
+        cases = [
+            ({"keyword": "AT&T"}, '"AT&T" '),
+            ({"keyword": ["C#", "C++"]}, "(C# OR C++) "),
+            ({"keyword": "AT&T 50% off"}, '"AT&T 50% off" '),
+            ({"near": near(5, "AT&T", "profit")}, 'near5:"AT&T profit" '),
+            ({"repeat": repeat(3, "R&D")}, 'repeat3:"R&D" '),
+        ]
+        for filters, expected in cases:
+            with self.subTest(filters):
+                self.api.reset()
+                self.mock_response({})
+                GdeltDoc().article_search(Filters(timespan="1d", **filters))
+                self.assertEqual(
+                    self.api.calls[0].request.params,
+                    {
+                        "query": expected,
+                        "timespan": "1d",
+                        "maxrecords": "250",
+                        "mode": "artlist",
+                        "format": "json",
+                    },
+                )
 
     def test_handles_invalid_query_string(self):
         message = (FIXTURES / "invalid_query.html").read_text(encoding="utf-8")

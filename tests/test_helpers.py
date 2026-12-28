@@ -1,7 +1,9 @@
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
-from gdeltdoc.helpers import format_date, load_json
+import pandas as pd
+
+from gdeltdoc.helpers import encode_special_characters, format_date, load_json
 
 
 class FormatDateTestCase(unittest.TestCase):
@@ -12,6 +14,19 @@ class FormatDateTestCase(unittest.TestCase):
     def test_converts_a_datetime_to_string_in_correct_format(self):
         date = datetime(year=2020, month=1, day=1, hour=12, minute=30, second=30)
         self.assertEqual("20200101123030", format_date(date))
+
+    def test_converts_datetimes_with_a_timezone_to_utc(self):
+        date = datetime(2020, 1, 1, 2, tzinfo=timezone(timedelta(hours=5)))
+        self.assertEqual("20191231210000", format_date(date))
+
+    def test_accepts_pandas_timestamps(self):
+        cases = {
+            "2020-01-01 12:30:30": "20200101123030",
+            "2020-01-01 12:30:30+05:00": "20200101073030",
+        }
+        for timestamp, expected in cases.items():
+            with self.subTest(timestamp):
+                self.assertEqual(expected, format_date(pd.Timestamp(timestamp)))
 
     def test_raises_when_type_is_unsupported(self):
         with self.assertRaisesRegex(ValueError, "Unsupported type for date"):
@@ -39,3 +54,18 @@ class LoadJsonTestCase(unittest.TestCase):
         self.assertEqual(load_json(message, 3), {"a": "   "})
         with self.assertRaisesRegex(ValueError, "Max recursion depth"):
             load_json(message, 2)
+
+
+class EncodeSpecialCharactersTestCase(unittest.TestCase):
+    def test_encodes_special_characters(self):
+        cases = {
+            "climate change": "climate change",
+            "AT&T": "AT%26T",
+            "C#": "C%23",
+            "C++": "C%2B%2B",
+            "50% off": "50%25 off",
+            "AT%26T": "AT%26T",
+        }
+        for value, expected in cases.items():
+            with self.subTest(value):
+                self.assertEqual(encode_special_characters(value), expected)
