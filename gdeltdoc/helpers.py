@@ -1,7 +1,7 @@
 from typing import Union
 
 import json
-from datetime import datetime
+from datetime import datetime, timezone
 
 Date = Union[str, datetime]
 
@@ -37,11 +37,15 @@ def format_date(date: Date) -> str:
     """
     Takes a date as a string in YYYY-MM-DD format or as a datetime and returns it
     as a string formatted for the API (YYYYMMDDHHMMSS)
+
+    Datetimes with a timezone are converted to UTC. Those without one are assumed
+    to already be in UTC.
     """
     if type(date) == str:
         return f'{date.replace("-", "")}000000'
-    elif type(date) == datetime:
-        # it's a datetime
+    elif isinstance(date, datetime):
+        if date.tzinfo is not None:
+            date = date.astimezone(timezone.utc)
         return date.strftime("%Y%m%d%H%M%S")
     else:
         raise ValueError(f"Unsupported type for date: {type(date), {date}}")
