@@ -109,13 +109,26 @@ source venv/bin/activate
 Then install the requirements
 
 ```
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 ```
 
 Tests for this package use `unittest`. Run them with
 
 ```
 python -m unittest
+```
+
+These use saved API responses so they don't need a network connection. To check the coverage, run
+
+```
+coverage run -m unittest
+coverage report
+```
+
+There are also some slower tests that call the real API. They run on a schedule in Github Actions, or you can run them with
+
+```
+python -m unittest tests.live_api
 ```
 
 If your PR adds a new feature or helper, please also add some tests

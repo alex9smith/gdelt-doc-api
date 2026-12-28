@@ -1,0 +1,7 @@
+[run]
+branch = True
+source = gdeltdoc
+
+[report]
+show_missing = True
+fail_under = 95

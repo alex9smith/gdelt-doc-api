@@ -1,0 +1,33 @@
+{
+  "query_details": {
+    "title": "\"environment\" ",
+    "date_resolution": "15m"
+  },
+  "timeline": [
+    {
+      "series": "Average Tone",
+      "data": [
+        {
+          "date": "20261227T214500Z",
+          "value": -0.0969
+        },
+        {
+          "date": "20261227T224500Z",
+          "value": 0.5238
+        },
+        {
+          "date": "20261227T230000Z",
+          "value": -0.5486
+        },
+        {
+          "date": "20261227T231500Z",
+          "value": -0.3385
+        },
+        {
+          "date": "20261228T000000Z",
+          "value": 0.7346
+        }
+      ]
+    }
+  ]
+}

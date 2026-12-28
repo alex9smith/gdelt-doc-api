@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime
 
-from gdeltdoc.helpers import format_date
+from gdeltdoc.helpers import format_date, load_json
 
 
 class FormatDateTestCase(unittest.TestCase):
@@ -12,3 +12,30 @@ class FormatDateTestCase(unittest.TestCase):
     def test_converts_a_datetime_to_string_in_correct_format(self):
         date = datetime(year=2020, month=1, day=1, hour=12, minute=30, second=30)
         self.assertEqual("20200101123030", format_date(date))
+
+    def test_raises_when_type_is_unsupported(self):
+        with self.assertRaisesRegex(ValueError, "Unsupported type for date"):
+            format_date(20200101)
+
+
+class LoadJsonTestCase(unittest.TestCase):
+    def test_loads_valid_json(self):
+        for message in ['{"a": [1, 2]}', b'{"a": [1, 2]}']:
+            with self.subTest(message=message):
+                self.assertEqual(load_json(message), {"a": [1, 2]})
+
+    def test_replaces_illegal_characters_with_a_space(self):
+        cases = {
+            "control character": (b'{"a": "x\x01y"}', {"a": "x y"}),
+            "invalid escape": (b'{"a": "x\\dy"}', {"a": "x dy"}),
+            "several characters": (b'{"a": "\x01x\x02y\x03"}', {"a": " x y "}),
+        }
+        for name, (message, expected) in cases.items():
+            with self.subTest(name):
+                self.assertEqual(load_json(message), expected)
+
+    def test_max_depth_limits_the_number_of_replacements(self):
+        message = b'{"a": "\x01\x01\x01"}'
+        self.assertEqual(load_json(message, 3), {"a": "   "})
+        with self.assertRaisesRegex(ValueError, "Max recursion depth"):
+            load_json(message, 2)
