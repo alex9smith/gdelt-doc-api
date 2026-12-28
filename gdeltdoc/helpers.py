@@ -7,12 +7,12 @@ from datetime import datetime, timezone
 Date = Union[str, datetime]
 
 
-def load_json(json_message: Union[str, bytes], max_recursion_depth: int = 100):
+def load_json(json_message: Union[str, bytes], max_characters_to_remove: int = 100):
     """
     tries to load a JSON formatted string and removes offending characters if present.
 
     :param json_message: The JSON string to load.
-    :param max_recursion_depth: The maximum number of characters to remove.
+    :param max_characters_to_remove: How many characters to remove before giving up.
     :return: The parsed JSON object.
     """
     if isinstance(json_message, bytes):
@@ -30,7 +30,7 @@ def load_json(json_message: Union[str, bytes], max_recursion_depth: int = 100):
                     f"The API response was empty or incomplete: {e}"
                 ) from e
 
-            if characters_removed >= max_recursion_depth:
+            if characters_removed >= max_characters_to_remove:
                 raise ValueError("Max recursion depth is reached.") from e
 
             json_message = json_message[: e.pos] + " " + json_message[e.pos + 1 :]
