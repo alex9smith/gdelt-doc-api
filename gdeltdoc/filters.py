@@ -373,7 +373,7 @@ class Filters:
                 f"Timespan {timespan} is invalid. {unit} is not a supported unit, must be one of {' '.join(VALID_TIMESPAN_UNITS)}"
             )
 
-        if not all(d in digits for d in value):
+        if not value or not all(d in digits for d in value):
             raise ValueError(
                 f"Timespan {timespan} is invalid. {value} could not be converted into an integer"
             )

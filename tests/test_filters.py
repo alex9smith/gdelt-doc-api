@@ -256,6 +256,12 @@ class TimespanTestCase(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Filters._validate_timespan(timespan)
 
+    def test_forbids_timespans_without_a_value(self):
+        for unit in VALID_TIMESPAN_UNITS:
+            with self.subTest(unit):
+                with self.assertRaisesRegex(ValueError, "could not be converted"):
+                    Filters._validate_timespan(unit)
+
     def test_forbids_incorrectly_formatted_timespans(self):
         with self.assertRaisesRegex(ValueError, "is not a supported unit"):
             Filters._validate_timespan(f"min15")
