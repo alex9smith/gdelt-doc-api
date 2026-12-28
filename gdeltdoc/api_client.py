@@ -3,7 +3,7 @@ import pandas as pd
 
 from gdeltdoc.filters import Filters
 
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from gdeltdoc.helpers import load_json
 from gdeltdoc.errors import InvalidQueryError, raise_response_error
@@ -11,7 +11,7 @@ from gdeltdoc._version import version
 
 # How long to wait for the API, in seconds. This is deliberately generous because it
 # often takes 15 seconds or more just to connect.
-REQUEST_TIMEOUT = 120
+DEFAULT_TIMEOUT = 120
 
 ARTICLE_COLUMNS = [
     "url",
@@ -67,15 +67,25 @@ class GdeltDoc:
         for more information about the tone metric.
     """
 
-    def __init__(self, max_characters_to_remove: int = 100) -> None:
+    def __init__(
+        self,
+        max_characters_to_remove: int = 100,
+        timeout: Optional[float] = DEFAULT_TIMEOUT,
+    ) -> None:
         """
         Params
         ------
         max_characters_to_remove
             The API sometimes returns JSON that includes illegal characters. This is how many of
             them to remove from a response before giving up and raising a `ValueError`.
+
+        timeout
+            How long to wait for the API to connect or respond, in seconds, before raising a
+            `requests.Timeout`. The API is often slow, so short timeouts are likely to fail.
+            Pass `None` to wait forever.
         """
         self.max_characters_to_remove = max_characters_to_remove
+        self.timeout = timeout
 
     def article_search(self, filters: Filters) -> pd.DataFrame:
         """
@@ -192,7 +202,7 @@ class GdeltDoc:
         response = requests.get(
             f"https://api.gdeltproject.org/api/v2/doc/doc?query={query_string}&mode={mode}&format=json",
             headers=headers,
-            timeout=REQUEST_TIMEOUT,
+            timeout=self.timeout,
         )
 
         raise_response_error(response=response)
